@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Letter for Pamela</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Nunito:wght@400;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f3f7ff 0%, #e5eeff 50%, #e8f3ff 100%);
+      font-family: "Nunito", sans-serif;
+      overflow-x: hidden;
+      padding: 20px;
+      color: #35445c;
+    }
+
+    /* Floating petals background */
+    .petals {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .petal {
+      position: absolute;
+      top: -20px;
+      color: #83aee8;
+      opacity: 0.6;
+      font-size: 18px;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-10vh) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.7;
+      }
+      90% {
+        opacity: 0.7;
+      }
+      100% {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .header-text {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      margin-bottom: 32px;
+      transition: opacity 0.4s ease;
+    }
+
+    .header-text h1 {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 2.2rem;
+      font-weight: 600;
+      color: #243b70;
+    }
+
+    .header-text p {
+      font-size: 0.95rem;
+      color: #647da8;
+      margin-top: 6px;
+    }
+
+    /* Envelope Wrapper */
+    .envelope-wrapper {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 340px);
+      aspect-ratio: 34 / 23;
+      cursor: pointer;
+      perspective: 1000px;
+      transition: transform 0.6s ease;
+      border: 0;
+      border-radius: 6px;
+      padding: 0;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      font: inherit;
+    }
+
+    .envelope-wrapper:hover:not(.open) {
+      transform: translateY(-6px);
+    }
+
+    .envelope-wrapper:focus-visible {
+      outline: 3px solid #315caa;
+      outline-offset: 6px;
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #9db8e8;
+      border-radius: 6px;
+      box-shadow: 0 18px 35px rgba(47, 76, 129, 0.2);
+    }
+
+    /* Top Flap */
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 52%;
+      background: #7fa3df;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top;
+      transition: transform 0.65s ease 0.1s, z-index 0.2s ease 0.4s;
+      z-index: 4;
+    }
+
+    .envelope-wrapper.open .flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Front Pocket */
+    .pocket {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #c9d9f3 0 50%, #b4c9eb 50%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-radius: 0 0 6px 6px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Wax Seal */
+    .seal {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14%;
+      aspect-ratio: 1;
+      background: radial-gradient(circle at 30% 30%, #6f94d8, #355a9d);
+      border-radius: 50%;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .envelope-wrapper.open .seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.5);
+      pointer-events: none;
+    }
+
+    /* Letter Card inside envelope (preview) */
+    .letter-preview {
+      position: absolute;
+      bottom: 4%;
+      left: 4.4%;
+      width: 91.2%;
+      height: 85%;
+      background: #f6f9ff;
+      border-radius: 4px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(47, 76, 129, 0.08);
+      z-index: 2;
+      transition: transform 0.7s ease 0.45s;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .letter-preview span {
+      font-family: "Caveat", cursive;
+      font-size: 1.7rem;
+      color: #355a9d;
+    }
+
+    .envelope-wrapper.open .letter-preview {
+      transform: translateY(-39%);
+    }
+
+    /* Full Letter Modal */
+    .letter-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 49, 78, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+      z-index: 10;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .letter-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-paper {
+      width: 100%;
+      max-width: 650px;
+      max-height: 85vh;
+      max-height: 85svh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #fffdf9;
+      border: 1px solid #d9e4f5;
+      border-radius: 10px;
+      padding: 42px 38px;
+      box-shadow: 0 25px 60px rgba(31, 49, 78, 0.25);
+      transform: translateY(30px) scale(0.95);
+      transition: transform 0.5s ease;
+      position: relative;
+    }
+
+    .letter-overlay.show .letter-paper {
+      transform: translateY(0) scale(1);
+    }
+
+    .letter-date {
+      text-align: right;
+      font-size: 0.85rem;
+      color: #71819b;
+      margin-bottom: 18px;
+    }
+
+    .letter-greeting {
+      font-family: "Caveat", cursive;
+      font-size: 2.3rem;
+      color: #426cb1;
+      margin-bottom: 16px;
+    }
+
+    .letter-body {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.2rem;
+      line-height: 1.75;
+      color: #35445c;
+      white-space: pre-wrap;
+      outline: none;
+      border-radius: 4px;
+      padding: 4px;
+    }
+
+    .letter-body[contenteditable="true"] {
+      background: #edf4ff;
+      border: 1px dashed #9bb9e9;
+    }
+
+    .letter-sign {
+      margin-top: 28px;
+      font-family: "Caveat", cursive;
+      font-size: 2rem;
+      color: #426cb1;
+      text-align: right;
+      white-space: pre-wrap;
+    }
+
+    .actions {
+      margin-top: 28px;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      padding: 9px 18px;
+      border-radius: 20px;
+      font-family: "Nunito", sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-edit {
+      background: #dbe8fb;
+      color: #304d7d;
+    }
+
+    .btn-edit:hover {
+      background: #c9dbf6;
+    }
+
+    .btn-close {
+      background: #426cb1;
+      color: #fff;
+    }
+
+    .btn-close:hover {
+      background: #355a9d;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 16px;
+      }
+
+      .header-text {
+        margin-bottom: 24px;
+      }
+
+      .header-text h1 {
+        font-size: 2rem;
+      }
+
+      .letter-overlay {
+        padding: 12px;
+      }
+
+      .letter-paper {
+        max-height: calc(100vh - 24px);
+        max-height: calc(100svh - 24px);
+        padding: 28px 20px;
+      }
+
+      .letter-greeting {
+        font-size: 2rem;
+      }
+
+      .letter-body {
+        font-size: 1.1rem;
+        overflow-wrap: anywhere;
+      }
+
+      .actions {
+        justify-content: stretch;
+      }
+
+      .actions button {
+        flex: 1 1 130px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="petals" id="petals"></div>
+
+  <div class="header-text" id="headerText">
+    <h1>For Pamela</h1>
+    <p>Tap the wax seal to open your letter</p>
+  </div>
+
+  <div class="envelope-wrapper" id="envelope" role="button" tabindex="0" aria-label="Open Pamela's letter" aria-expanded="false">
+    <div class="envelope">
+      <div class="flap"></div>
+      <div class="seal">P</div>
+      <div class="letter-preview">
+        <span>Dear Pamela...</span>
+      </div>
+      <div class="pocket"></div>
+    </div>
+  </div>
+
+  <!-- Full Letter View -->
+  <div class="letter-overlay" id="letterOverlay">
+    <div class="letter-paper">
+      <div class="letter-date" id="letterDate"></div>
+      <div class="letter-greeting" contenteditable="false" id="greeting">Dear Pamela,</div>
+      <div class="letter-body" contenteditable="false" id="letterBody">To My Pamela, My Favorite Person
+Happy New Year, Hon!
+
+First of all, I want to say how thankful I am that you're here, that you're part of my life, and that I have someone like you to appreciate and love. As we welcome another year, I don't want to let this moment pass without telling you everything that my heart has been wanting to say. I know a simple New Year greeting might not be enough to express everything I feel for you, but I hope this letter gives you even a little idea of how much you truly mean to me.
+
+Hon, I love you so much. I know those three words might sound simple, and maybe you've heard them many times before, but I genuinely mean every single word. I wish you could see yourself through my eyes, even just for a moment, so you could understand how special you are to me. You are someone I never want to take for granted. You're someone whose happiness matters to me, whose smile can make my day better, and whose presence makes ordinary moments feel a little more beautiful.
+
+Sometimes I find myself thinking about how lucky I am to have you. I don't even know how to explain it properly, but there's something about you that makes my heart feel things I can't put into words. It's not only about how beautiful you are, but also about the little things that make you who you are. Your personality, your smile, your laugh, the way you talk, and even the smallest details about you are things I appreciate more than you probably realize. You don't have to do anything extraordinary to make me happy. Sometimes, simply knowing that you're okay is already enough to make me smile.
+
+I want you to know that you are more than just someone I love. You're someone I genuinely care about. I care about your feelings, your dreams, your happiness, your struggles, and even the things you don't always tell other people. I want to understand you, even on days when you find it difficult to understand yourself. I want to listen to your stories, whether they're important or random. I want to hear about your good days and your bad days. I want you to feel that you have someone who will gladly listen without making you feel like you're too much.
+
+As this new year begins, I hope life becomes kinder to you. I hope you receive the happiness you've been waiting for and the opportunities you've been working hard for. I hope you accomplish your goals, discover new things about yourself, and become the person you've always dreamed of becoming. I hope you never lose the beautiful parts of yourself just because life sometimes becomes difficult. And whenever you feel tired, remember that you don't have to be strong all the time. It's okay to rest, it's okay to cry, and it's okay to have days when everything feels overwhelming.
+
+I wish I could take away every sadness that makes you question your worth. I wish I could protect you from every disappointment and every moment that makes you feel unimportant. But I know I can't control everything that happens in your life. What I can do is remind you that you deserve genuine happiness, respect, patience, and love. I hope I can be someone who brings more comfort than confusion into your life.
+
+I also want to apologize in advance for the moments when I might make mistakes. I know I'm not a perfect person, and I know there will be times when I won't always know what to say or how to express myself. There might be misunderstandings, difficult conversations, and moments when we don't see things the same way. But I want you to know that I never want my pride to become more important than your feelings. I want to learn how to understand you better, communicate with you properly, and become someone who makes you feel safe and appreciated.
+
+I don't want to love you only when everything is easy. I want to appreciate you even on your difficult days. I want to celebrate your achievements, encourage you when you doubt yourself, and remind you that you are capable of so many wonderful things. I want to be there when you have exciting news, when you need someone to share your happiness with, and even when you simply need someone to sit with you through a quiet moment.
+
+Pamela, please never think that you have to be perfect just to deserve my love. You don't have to pretend to be happy when you're not. You don't have to hide your insecurities or change everything about yourself to become worthy of being loved. I want you to know that you deserve to be appreciated as the person you are. You have your own flaws, fears, and imperfections, just like everyone else, but none of those things make you less special to me.
+
+One of the things I wish for this year is to create more beautiful memories with you. I want more random conversations, more laughter, more late-night talks, more silly moments, and more reasons to smile together. I want to know more about you, discover more things that make you happy, and learn about the little details that make your heart feel loved. I want us to have moments that we can look back on someday and smile because they remind us of how beautiful it felt to have each other.
+
+I don't know exactly what this year will bring. There might be unexpected challenges, changes, and moments we never planned for. But if there's one thing I hope for, it's that we continue to choose kindness, honesty, and understanding. I hope we never forget to appreciate the little things. I hope we continue to grow, not only as individuals but also in the way we care for each other.
+
+And if there are days when you wonder whether you're important to me, I hope you remember this letter. Remember that somewhere in this world, there's someone who genuinely wants to see you happy, someone who thinks you're precious, and someone whose heart is incredibly grateful that you exist.
+
+I want to thank you for being Pamela. Thank you for being the person who makes me smile without even trying. Thank you for the moments you've shared with me, for the conversations we've had, and for every little thing that has made me appreciate you more. Even if you don't always notice it, you have a special place in my heart, and I hope you never doubt that.
+
+I love you more than I can properly explain. I love the person you are, the person you're becoming, and all the little things that make you different from everyone else. I hope I never become someone who makes you question whether you're loved. Instead, I hope my actions remind you that you are appreciated, respected, and cherished.
+
+As we step into this new year, my wish is simple: may your heart be happy, may your mind find peace, may your dreams come closer, and may you always have reasons to smile. I hope this year gives you beautiful surprises, unforgettable memories, and countless blessings.
+
+And if I'm lucky enough, I hope I get to be part of those beautiful memories.
+
+Happy New Year once again, my dearest Pamela!
+
+No matter how many days pass, I hope you always remember how much you mean to me. I hope you never forget that you're one of the most special people in my life. I may not always find the perfect words, and I may not always know the perfect way to show my feelings, but one thing I want you to be certain of is that my love for you is genuine.
+
+Here's to another year of loving you, appreciating you, supporting you, and making more memories together.
+
+I LOVE YOU SO MUCH, PAMELA. MORE THAN WORDS CAN EVER EXPLAIN.</div>
+      <div class="letter-sign" contenteditable="false" id="signature">With love,
+Hope</div>
+
+      <div class="actions">
+        <button class="btn-edit" id="editBtn">Edit Letter</button>
+        <button class="btn-close" id="closeBtn">Close Envelope</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const envelope = document.getElementById("envelope");
+    const letterOverlay = document.getElementById("letterOverlay");
+    const closeBtn = document.getElementById("closeBtn");
+    const editBtn = document.getElementById("editBtn");
+    const greeting = document.getElementById("greeting");
+    const letterBody = document.getElementById("letterBody");
+    const signature = document.getElementById("signature");
+    const letterDate = document.getElementById("letterDate");
+
+    // Set today's date
+    letterDate.textContent = new Date().toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    });
+
+    // Load saved letter if edited before
+    const saved = localStorage.getItem("pamela_letter_v2");
+    if (saved) {
+      const data = JSON.parse(saved);
+      greeting.textContent = data.greeting;
+      letterBody.textContent = data.body;
+      signature.textContent = data.signature;
+    }
+
+    // Open envelope
+    const openLetter = () => {
+      if (envelope.classList.contains("open")) return;
+      envelope.classList.add("open");
+      envelope.setAttribute("aria-expanded", "true");
+      setTimeout(() => {
+        letterOverlay.classList.add("show");
+      }, 900);
+    };
+
+    envelope.addEventListener("click", openLetter);
+    envelope.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openLetter();
+      }
+    });
+
+    // Close letter & envelope
+    closeBtn.addEventListener("click", () => {
+      letterOverlay.classList.remove("show");
+      setTimeout(() => {
+        envelope.classList.remove("open");
+        envelope.setAttribute("aria-expanded", "false");
+      }, 300);
+    });
+
+    // Edit & save letter
+    let isEditing = false;
+    editBtn.addEventListener("click", () => {
+      isEditing = !isEditing;
+      greeting.contentEditable = isEditing;
+      letterBody.contentEditable = isEditing;
+      signature.contentEditable = isEditing;
+
+      if (isEditing) {
+        editBtn.textContent = "Save Letter";
+        letterBody.focus();
+      } else {
+        editBtn.textContent = "Edit Letter";
+        localStorage.setItem(
+          "pamela_letter_v2",
+          JSON.stringify({
+            greeting: greeting.textContent,
+            body: letterBody.textContent,
+            signature: signature.textContent
+          })
+        );
+      }
+    });
+
+    // Floating hearts/petals
+    const petalsContainer = document.getElementById("petals");
+    const symbols = ["♡", "❀", "·", "♥"];
+    for (let i = 0; i < 20; i++) {
+      const p = document.createElement("div");
+      p.className = "petal";
+      p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.fontSize = 12 + Math.random() * 16 + "px";
+      p.style.animationDuration = 8 + Math.random() * 10 + "s";
+      p.style.animationDelay = Math.random() * 8 + "s";
+      petalsContainer.appendChild(p);
+    }
+  </script>
+</body>
+</html>
